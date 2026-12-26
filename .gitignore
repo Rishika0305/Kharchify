@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+backend/*.exe
+backend/*.out
+frontend/node_modules/
+frontend/dist/
+*.log
+.vscode/
+.DS_Store
+Thumbs.db
