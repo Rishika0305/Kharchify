@@ -1,4 +1,4 @@
-# Kharchify – Restaurant Menu Management
+# Kharchify - Restaurant Menu Management
 
 A full-stack restaurant menu management application built using React.js, Go, and PostgreSQL.
 
@@ -26,29 +26,37 @@ This module allows a restaurant team to manage menu categories and menu items th
 
 ```text
 kharchify/
-├── backend/
-│   ├── main.go
-│   ├── db.go
-│   ├── category.go
-│   ├── menu.go
-│   ├── schema.sql
-│   ├── go.mod
-│   └── go.sum
-├── frontend/
-│   ├── src/
-│   │   ├── App.jsx
-│   │   ├── App.css
-│   │   └── main.jsx
-│   └── package.json
-├── screenshots/
-│   ├── dashboard.png
-│   ├── add-category.png
-│   ├── manage-categories.png
-│   ├── add-menu-item.png
-│   ├── search-filter.png
-│   └── menu-items.png
-├── .gitignore
-└── README.md
+- backend/
+    - main.go
+    - db.go
+    - category.go
+    - menu.go
+    - schema.sql
+    - go.mod
+    - go.sum
+- frontend/
+    - src/
+        - components/
+            - Sidebar.jsx
+            - Dashboard.jsx
+            - CategoryForm.jsx
+            - ManageCategories.jsx
+            - MenuItemForm.jsx
+            - MenuItemsList.jsx
+            - SearchFilter.jsx
+        - App.jsx
+        - App.css
+        - main.jsx
+    - package.json
+- screenshots/
+    - dashboard.png
+    - add-category.png
+    - manage-categories.png
+    - add-menu-item.png
+    - search-filter.png
+    - menu-items.png
+- .gitignore
+- README.md
 ```
 
 ## Database Setup
@@ -206,6 +214,7 @@ Example error response:
 ## Technical Decisions
 
 - React state is used to manage the active page, forms, search, and filters without adding a routing library, keeping the assessment module simple.
+- Frontend UI is split into separate components for Sidebar, Dashboard, forms, category management, menu list, and search/filter. API calls and shared state remain in `App.jsx`.
 - Search & Filter is kept as a view-only page. Edit, delete, and availability actions are available only in Menu Items, which is the management page for the restaurant team.
 - Filters are cleared when leaving the Search & Filter page, so Menu Items and Dashboard always show the complete data.
 - PostgreSQL foreign key uses `ON DELETE RESTRICT`, so a category containing menu items cannot be deleted accidentally.
@@ -217,7 +226,7 @@ Example error response:
 ## Known Limitations
 
 - Authentication and role-based access are not included, as they were not part of the assessment requirements.
-- The frontend is organized mainly in `App.jsx`; in a larger production application, it would be split into separate components.
+- Frontend components are separated by feature, while API calls and shared state remain in `App.jsx`.
 - Database host, port, user, and database name are configured for local development. Only the password is taken from an environment variable.
 - Image upload for menu items is not included.
 
