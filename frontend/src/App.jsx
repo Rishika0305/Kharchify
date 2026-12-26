@@ -1,10 +1,17 @@
 import { useEffect, useState } from "react";
 import "./App.css";
+import Sidebar from "./components/Sidebar";
+import Dashboard from "./components/Dashboard";
+import ManageCategories from "./components/ManageCategories";
+import CategoryForm from "./components/CategoryForm";
+import MenuItemForm from "./components/MenuItemForm";
+import MenuItemsList from "./components/MenuItemsList";
+import SearchFilter from "./components/SearchFilter";
 
 function App() {
   const [activePage, setActivePage] = useState(
-  () => window.location.hash.replace("#", "") || "dashboard"
-);
+    () => window.location.hash.replace("#", "") || "dashboard"
+  );
 
   const [menuItems, setMenuItems] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -114,16 +121,16 @@ function App() {
   }
 
   function navigate(page) {
-  if (page !== "search-filter") {
-    setSearch("");
-    setCategoryFilter("");
-    setAvailabilityFilter("");
-  }
+    if (page !== "search-filter") {
+      setSearch("");
+      setCategoryFilter("");
+      setAvailabilityFilter("");
+    }
 
-  setActivePage(page);
-  setMessage("");
-  window.location.hash = page;
-}
+    setActivePage(page);
+    setMessage("");
+    window.location.hash = page;
+  }
 
   function editCategory(category) {
     setEditingCategoryId(category.id);
@@ -330,59 +337,6 @@ function App() {
     }
   }
 
-  function renderMenuItems(showActions = true) {
-    if (loading) {
-      return <p>Loading menu items...</p>;
-    }
-
-    if (menuItems.length === 0) {
-      return <p>No menu items found.</p>;
-    }
-
-    return (
-      <div className="menu-grid">
-        {menuItems.map((item) => (
-          <div className="menu-card" key={item.id}>
-            <h4>{item.name}</h4>
-
-            <p>{item.description}</p>
-
-            <p>Category: {item.category_name}</p>
-
-            <h3>₹{item.price}</h3>
-
-            <p
-              className={
-                item.is_available
-                  ? "status available"
-                  : "status unavailable"
-              }
-            >
-              Status: {item.is_available ? "Available" : "Unavailable"}
-            </p>
-
-            {showActions && (
-            <div className="card-actions">
-              <button onClick={() => editMenuItem(item)}>Edit</button>
-
-              <button onClick={() => toggleAvailability(item.id)}>
-                Toggle Availability
-              </button>
-
-              <button
-                className="delete-button"
-                onClick={() => deleteMenuItem(item.id)}
-              >
-                Delete
-              </button>
-            </div>
-            )}
-          </div>
-        ))}
-      </div>
-    );
-  }
-
   return (
     <div className="app">
       <header className="header">
@@ -391,308 +345,95 @@ function App() {
       </header>
 
       <div className="dashboard-layout">
-        <aside className="sidebar">
-          <h3>MENU DASHBOARD</h3>
-
-          <nav>
-            <button
-              className={activePage === "dashboard" ? "nav-link active" : "nav-link"}
-              onClick={() => navigate("dashboard")}
-            >
-              <span>▦</span> Dashboard
-            </button>
-
-            <button
-              className={activePage === "add-category" ? "nav-link active" : "nav-link"}
-              onClick={() => {
-                resetCategoryForm();
-                navigate("add-category");
-              }}
-            >
-              <span>＋</span> Add Category
-            </button>
-
-            <button
-              className={activePage === "manage-categories" ? "nav-link active" : "nav-link"}
-              onClick={() => navigate("manage-categories")}
-            >
-              <span>▤</span> Manage Categories
-            </button>
-
-            <button
-              className={activePage === "add-menu-item" ? "nav-link active" : "nav-link"}
-              onClick={() => {
-                resetMenuForm();
-                navigate("add-menu-item");
-              }}
-            >
-              <span>＋</span> Add Menu Item
-            </button>
-
-            <button
-              className={activePage === "search-filter" ? "nav-link active" : "nav-link"}
-              onClick={() => navigate("search-filter")}
-            >
-              <span>⌕</span> Search & Filter
-            </button>
-
-            <button
-              className={activePage === "menu-items" ? "nav-link active" : "nav-link"}
-              onClick={() => navigate("menu-items")}
-            >
-              <span>☷</span> Menu Items
-            </button>
-          </nav>
-        </aside>
-
+        <Sidebar
+          activePage={activePage}
+          onNavigate={navigate}
+          onAddCategory={() => {
+            resetCategoryForm();
+            navigate("add-category");
+          }}
+          onAddMenuItem={() => {
+            resetMenuForm();
+            navigate("add-menu-item");
+          }}
+        />
         <main className="container">
           {message && (
             <p
-              className={`message ${
-                /failed|error|required|cannot|could not/i.test(message)
+              className={`message ${/failed|error|required|cannot|could not/i.test(message)
                   ? "error"
                   : ""
-              }`}
+                }`}
             >
               {message}
             </p>
           )}
 
           {activePage === "dashboard" && (
-            <section className="dashboard-content">
-              <h2>Dashboard Overview</h2>
-
-              {loading || categoriesLoading ? (
-                <p>Loading dashboard...</p>
-              ) : (
-                <div className="menu-grid">
-                  <div className="menu-card summary-card">
-                    <h4>Total Categories</h4>
-                    <h3>{categories.length}</h3>
-                  </div>
-
-                  <div className="menu-card summary-card">
-                    <h4>Total Menu Items</h4>
-                    <h3>{menuItems.length}</h3>
-                  </div>
-
-                  <div className="menu-card summary-card">
-                    <h4>Available Items</h4>
-                    <h3>
-                      {menuItems.filter((item) => item.is_available).length}
-                    </h3>
-                  </div>
-
-                  <div className="menu-card summary-card">
-                    <h4>Unavailable Items</h4>
-                    <h3>
-                      {menuItems.filter((item) => !item.is_available).length}
-                    </h3>
-                  </div>
-                </div>
-              )}
-
-              <div className="menu-section welcome-section">
-                <h3>Welcome to Kharchify!</h3>
-              </div>
-            </section>
+            <Dashboard
+              categories={categories}
+              menuItems={menuItems}
+              loading={loading}
+              categoriesLoading={categoriesLoading}
+            />
           )}
 
           {activePage === "add-category" && (
-            <section className="form-section">
-              <h2>{editingCategoryId ? "Edit Category" : "Add New Category"}</h2>
-
-              <form onSubmit={handleCategorySubmit}>
-                <input
-                  name="name"
-                  placeholder="Category name"
-                  value={categoryForm.name}
-                  onChange={(e) =>
-                    setCategoryForm({
-                      ...categoryForm,
-                      name: e.target.value,
-                    })
-                  }
-                  required
-                />
-
-                <input
-                  name="description"
-                  placeholder="Category description"
-                  value={categoryForm.description}
-                  onChange={(e) =>
-                    setCategoryForm({
-                      ...categoryForm,
-                      description: e.target.value,
-                    })
-                  }
-                />
-
-                <button type="submit" disabled={categorySaving}>
-                  {categorySaving
-                    ? "Saving..."
-                    : editingCategoryId
-                    ? "Update Category"
-                    : "Add Category"}
-                </button>
-
-                {editingCategoryId && (
-                  <button type="button" onClick={resetCategoryForm}>
-                    Cancel
-                  </button>
-                )}
-              </form>
-            </section>
+            <CategoryForm
+              editingCategoryId={editingCategoryId}
+              categoryForm={categoryForm}
+              setCategoryForm={setCategoryForm}
+              categorySaving={categorySaving}
+              onSubmit={handleCategorySubmit}
+              onCancel={resetCategoryForm}
+            />
           )}
 
           {activePage === "manage-categories" && (
-            <section className="menu-section">
-              <h2>Manage Categories</h2>
-
-              {categoriesLoading ? (
-                <p>Loading categories...</p>
-              ) : categories.length === 0 ? (
-                <p>No categories found.</p>
-              ) : (
-                <div className="menu-grid">
-                  {categories.map((category) => (
-                    <div className="menu-card" key={category.id}>
-                      <h4>{category.name}</h4>
-                      <p>{category.description}</p>
-
-                      <button onClick={() => editCategory(category)}>
-                        Edit
-                      </button>
-
-                      <button
-                        className="delete-button"
-                        onClick={() => deleteCategory(category.id)}
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
+            <ManageCategories
+              categories={categories}
+              categoriesLoading={categoriesLoading}
+              onEdit={editCategory}
+              onDelete={deleteCategory}
+            />
           )}
 
           {activePage === "add-menu-item" && (
-            <section className="form-section">
-              <h2>{editingId ? "Edit Menu Item" : "Add New Menu Item"}</h2>
-
-              <form onSubmit={handleSubmit}>
-                <input
-                  name="name"
-                  placeholder="Item name"
-                  value={form.name}
-                  onChange={handleChange}
-                  required
-                />
-
-                <input
-                  name="description"
-                  placeholder="Description"
-                  value={form.description}
-                  onChange={handleChange}
-                />
-
-                <select
-                  name="category_id"
-                  value={form.category_id}
-                  onChange={handleChange}
-                  required
-                >
-                  <option value="">Select category</option>
-
-                  {categories.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  ))}
-                </select>
-
-                <input
-                  name="price"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  placeholder="Price"
-                  value={form.price}
-                  onChange={handleChange}
-                  required
-                />
-
-                <label className="availability">
-                  <input
-                    type="checkbox"
-                    name="is_available"
-                    checked={form.is_available}
-                    onChange={handleChange}
-                  />
-                  Available
-                </label>
-
-                <button type="submit" disabled={menuSaving}>
-                  {menuSaving
-                    ? "Saving..."
-                    : editingId
-                    ? "Update Menu Item"
-                    : "Add Menu Item"}
-                </button>
-
-                {editingId && (
-                  <button type="button" onClick={resetMenuForm}>
-                    Cancel
-                  </button>
-                )}
-              </form>
-            </section>
+            <MenuItemForm
+              editingId={editingId}
+              form={form}
+              categories={categories}
+              menuSaving={menuSaving}
+              onChange={handleChange}
+              onSubmit={handleSubmit}
+              onCancel={resetMenuForm}
+            />
           )}
 
           {activePage === "search-filter" && (
-            <section className="menu-section">
-              <h2>Search and Filter</h2>
-
-              <div className="filter-section">
-                <input
-                  placeholder="Search menu items..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-
-                <select
-                  value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value)}
-                >
-                  <option value="">All Categories</option>
-
-                  {categories.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  ))}
-                </select>
-
-                <select
-                  value={availabilityFilter}
-                  onChange={(e) => setAvailabilityFilter(e.target.value)}
-                >
-                  <option value="">All Availability</option>
-                  <option value="true">Available</option>
-                  <option value="false">Unavailable</option>
-                </select>
-              </div>
-
-              <h3>Search Results</h3>
-              {renderMenuItems(false)}
-            </section>
+            <SearchFilter
+              search={search}
+              setSearch={setSearch}
+              categoryFilter={categoryFilter}
+              setCategoryFilter={setCategoryFilter}
+              availabilityFilter={availabilityFilter}
+              setAvailabilityFilter={setAvailabilityFilter}
+              categories={categories}
+              menuItems={menuItems}
+              loading={loading}
+            />
           )}
 
           {activePage === "menu-items" && (
             <section className="menu-section">
               <h2>Menu Items</h2>
-              {renderMenuItems()}
+              <MenuItemsList
+                menuItems={menuItems}
+                loading={loading}
+                onEdit={editMenuItem}
+                onToggle={toggleAvailability}
+                onDelete={deleteMenuItem}
+              />
             </section>
           )}
         </main>
