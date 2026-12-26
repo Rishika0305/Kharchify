@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import "./App.css";
 
@@ -115,6 +114,12 @@ function App() {
   }
 
   function navigate(page) {
+  if (page !== "search-filter") {
+    setSearch("");
+    setCategoryFilter("");
+    setAvailabilityFilter("");
+  }
+
   setActivePage(page);
   setMessage("");
   window.location.hash = page;
@@ -325,7 +330,7 @@ function App() {
     }
   }
 
-  function renderMenuItems() {
+  function renderMenuItems(showActions = true) {
     if (loading) {
       return <p>Loading menu items...</p>;
     }
@@ -356,6 +361,7 @@ function App() {
               Status: {item.is_available ? "Available" : "Unavailable"}
             </p>
 
+            {showActions && (
             <div className="card-actions">
               <button onClick={() => editMenuItem(item)}>Edit</button>
 
@@ -370,6 +376,7 @@ function App() {
                 Delete
               </button>
             </div>
+            )}
           </div>
         ))}
       </div>
@@ -678,7 +685,7 @@ function App() {
               </div>
 
               <h3>Search Results</h3>
-              {renderMenuItems()}
+              {renderMenuItems(false)}
             </section>
           )}
 

@@ -2,6 +2,8 @@
 
 A full-stack restaurant menu management application built using React.js, Go, and PostgreSQL.
 
+This module allows a restaurant team to manage menu categories and menu items through a clean web interface backed by a REST API.
+
 ## Features
 
 - Category management (Create, Read, Update, Delete)
@@ -11,7 +13,7 @@ A full-stack restaurant menu management application built using React.js, Go, an
 - Search menu items by name
 - Filter by category and availability
 - Form validation and error handling
-- Loading and empty states
+- Loading, empty, success, and error states
 - Responsive user interface
 
 ## Technology Stack
@@ -22,7 +24,7 @@ A full-stack restaurant menu management application built using React.js, Go, an
 
 ## Project Structure
 
-~~~text
+```text
 kharchify/
 ├── backend/
 │   ├── main.go
@@ -47,70 +49,139 @@ kharchify/
 │   └── menu-items.png
 ├── .gitignore
 └── README.md
-~~~
+```
 
 ## Database Setup
 
 1. Create PostgreSQL database:
 
-~~~sql
+```sql
 CREATE DATABASE kharchify_db;
-~~~
+```
 
 2. Run the schema file:
 
-~~~bash
+```bash
 psql -U postgres -d kharchify_db -f backend/schema.sql
-~~~
+```
 
 ## Backend Setup
 
 Set your PostgreSQL password as an environment variable:
 
 Windows PowerShell:
-~~~powershell
+```powershell
 $env:DB_PASSWORD="your_postgres_password"
-~~~
+```
 
 Mac / Linux:
-~~~bash
+```bash
 export DB_PASSWORD="your_postgres_password"
-~~~
+```
 
 Then run:
 
-~~~bash
+```bash
 cd backend
 go mod tidy
 go run .
-~~~
+```
 
 Backend runs on: http://localhost:8080
 
 ## Frontend Setup
 
-~~~bash
+```bash
 cd frontend
 npm install
 npm run dev
-~~~
+```
 
 Frontend runs on: http://localhost:5173
 
 ## API Endpoints
 
 ### Categories
+
 - `GET /api/categories` - Get all categories
 - `POST /api/categories` - Create category
 - `PUT /api/categories/{id}` - Update category
 - `DELETE /api/categories/{id}` - Delete category
 
+Example request to create a category:
+
+```http
+POST /api/categories
+Content-Type: application/json
+```
+
+```json
+{
+  "name": "Breakfast",
+  "description": "Morning food items"
+}
+```
+
+Example response:
+
+```json
+{
+  "id": 1,
+  "name": "Breakfast",
+  "description": "Morning food items"
+}
+```
+
 ### Menu Items
+
 - `GET /api/menu-items` - Get all menu items
+- `GET /api/menu-items?search=dosa` - Search menu items by name
+- `GET /api/menu-items?category_id=1` - Filter by category
+- `GET /api/menu-items?is_available=true` - Filter by availability
+- `GET /api/menu-items?search=dosa&category_id=1&is_available=true` - Search and filter together
 - `POST /api/menu-items` - Create menu item
-- `PUT /api/menu-items` - Update menu item
-- `DELETE /api/menu-items` - Delete menu item
-- `PATCH /api/menu-items` - Toggle availability
+- `PUT /api/menu-items?id={id}` - Update menu item
+- `DELETE /api/menu-items?id={id}` - Delete menu item
+- `PATCH /api/menu-items?id={id}` - Toggle availability
+
+Example request to create a menu item:
+
+```http
+POST /api/menu-items
+Content-Type: application/json
+```
+
+```json
+{
+  "name": "Masala Dosa",
+  "description": "Crispy dosa with potato filling",
+  "category_id": 1,
+  "price": 120,
+  "is_available": true
+}
+```
+
+Example response:
+
+```json
+{
+  "id": 1,
+  "name": "Masala Dosa",
+  "description": "Crispy dosa with potato filling",
+  "category_id": 1,
+  "category_name": "",
+  "price": 120,
+  "is_available": true
+}
+```
+
+Example error response:
+
+```json
+{
+  "error": "Category name is required"
+}
+```
 
 ## Screenshots
 
@@ -131,6 +202,24 @@ Frontend runs on: http://localhost:5173
 
 ### Menu Items
 ![Menu Items](screenshots/menu-items.png)
+
+## Technical Decisions
+
+- React state is used to manage the active page, forms, search, and filters without adding a routing library, keeping the assessment module simple.
+- Search & Filter is kept as a view-only page. Edit, delete, and availability actions are available only in Menu Items, which is the management page for the restaurant team.
+- Filters are cleared when leaving the Search & Filter page, so Menu Items and Dashboard always show the complete data.
+- PostgreSQL foreign key uses `ON DELETE RESTRICT`, so a category containing menu items cannot be deleted accidentally.
+- Price is stored as `NUMERIC(10, 2)` with a check constraint to prevent negative prices.
+- Database password is read from the `DB_PASSWORD` environment variable instead of being written in source code.
+- All database queries use parameterized placeholders to prevent SQL injection.
+- CORS is restricted to the local frontend origin `http://localhost:5173`.
+
+## Known Limitations
+
+- Authentication and role-based access are not included, as they were not part of the assessment requirements.
+- The frontend is organized mainly in `App.jsx`; in a larger production application, it would be split into separate components.
+- Database host, port, user, and database name are configured for local development. Only the password is taken from an environment variable.
+- Image upload for menu items is not included.
 
 ## Author
 

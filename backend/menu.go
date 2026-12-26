@@ -17,20 +17,28 @@ type MenuItem struct {
 	IsAvailable  bool    `json:"is_available"`
 }
 
+func writeMenuError(w http.ResponseWriter, message string, status int) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(map[string]string{
+		"error": message,
+	})
+}
+
 // POST: Create Menu Item
 func createMenuItem(w http.ResponseWriter, r *http.Request) {
 	var item MenuItem
 
 	err := json.NewDecoder(r.Body).Decode(&item)
 	if err != nil {
-		http.Error(w, "Invalid JSON", http.StatusBadRequest)
+		writeMenuError(w, "Invalid JSON", http.StatusBadRequest)
 		return
 	}
 
 	item.Name = strings.TrimSpace(item.Name)
 
 	if item.Name == "" || item.CategoryID <= 0 || item.Price < 0 {
-		http.Error(w, "Invalid menu item details", http.StatusBadRequest)
+		writeMenuError(w, "Invalid menu item details", http.StatusBadRequest)
 		return
 	}
 
@@ -41,12 +49,12 @@ func createMenuItem(w http.ResponseWriter, r *http.Request) {
 	).Scan(&categoryExists)
 
 	if err != nil {
-		http.Error(w, "Database error", http.StatusInternalServerError)
+		writeMenuError(w, "Database error", http.StatusInternalServerError)
 		return
 	}
 
 	if !categoryExists {
-		http.Error(w, "Category not found", http.StatusBadRequest)
+		writeMenuError(w, "Category not found", http.StatusBadRequest)
 		return
 	}
 
@@ -63,7 +71,7 @@ func createMenuItem(w http.ResponseWriter, r *http.Request) {
 	).Scan(&item.ID)
 
 	if err != nil {
-		http.Error(w, "Failed to create menu item", http.StatusInternalServerError)
+		writeMenuError(w, "Failed to create menu item", http.StatusInternalServerError)
 		return
 	}
 
@@ -90,32 +98,32 @@ func getMenuItems(w http.ResponseWriter, r *http.Request) {
 	if categoryID != "" {
 		id, err := strconv.Atoi(categoryID)
 		if err != nil || id <= 0 {
-			http.Error(w, "Invalid category ID", http.StatusBadRequest)
+			writeMenuError(w, "Invalid category ID", http.StatusBadRequest)
 			return
 		}
 
 		argCount++
-		query += " AND category_id = $" + strconv.Itoa(argCount)
+		query += " AND m.category_id = $" + strconv.Itoa(argCount)
 		args = append(args, id)
 	}
 
 	if availability != "" {
 		value, err := strconv.ParseBool(availability)
 		if err != nil {
-			http.Error(w, "Invalid availability value", http.StatusBadRequest)
+			writeMenuError(w, "Invalid availability value", http.StatusBadRequest)
 			return
 		}
 
 		argCount++
-		query += " AND is_available = $" + strconv.Itoa(argCount)
+		query += " AND m.is_available = $" + strconv.Itoa(argCount)
 		args = append(args, value)
 	}
 
-	query += " ORDER BY id"
+	query += " ORDER BY m.id"
 
 	rows, err := DB.Query(query, args...)
 	if err != nil {
-		http.Error(w, "Failed to fetch menu items", http.StatusInternalServerError)
+		writeMenuError(w, "Failed to fetch menu items", http.StatusInternalServerError)
 		return
 	}
 	defer rows.Close()
@@ -135,7 +143,7 @@ func getMenuItems(w http.ResponseWriter, r *http.Request) {
 		)
 
 		if err != nil {
-			http.Error(w, "Failed to read menu items", http.StatusInternalServerError)
+			writeMenuError(w, "Failed to read menu items", http.StatusInternalServerError)
 			return
 		}
 
@@ -143,7 +151,7 @@ func getMenuItems(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := rows.Err(); err != nil {
-		http.Error(w, "Failed to read menu items", http.StatusInternalServerError)
+		writeMenuError(w, "Failed to read menu items", http.StatusInternalServerError)
 		return
 	}
 
@@ -155,7 +163,7 @@ func updateMenuItem(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.URL.Query().Get("id"))
 
 	if err != nil || id <= 0 {
-		http.Error(w, "Invalid menu item ID", http.StatusBadRequest)
+		writeMenuError(w, "Invalid menu item ID", http.StatusBadRequest)
 		return
 	}
 
@@ -163,14 +171,14 @@ func updateMenuItem(w http.ResponseWriter, r *http.Request) {
 
 	err = json.NewDecoder(r.Body).Decode(&item)
 	if err != nil {
-		http.Error(w, "Invalid JSON", http.StatusBadRequest)
+		writeMenuError(w, "Invalid JSON", http.StatusBadRequest)
 		return
 	}
 
 	item.Name = strings.TrimSpace(item.Name)
 
 	if item.Name == "" || item.CategoryID <= 0 || item.Price < 0 {
-		http.Error(w, "Invalid menu item details", http.StatusBadRequest)
+		writeMenuError(w, "Invalid menu item details", http.StatusBadRequest)
 		return
 	}
 
@@ -181,12 +189,12 @@ func updateMenuItem(w http.ResponseWriter, r *http.Request) {
 	).Scan(&categoryExists)
 
 	if err != nil {
-		http.Error(w, "Database error", http.StatusInternalServerError)
+		writeMenuError(w, "Database error", http.StatusInternalServerError)
 		return
 	}
 
 	if !categoryExists {
-		http.Error(w, "Category not found", http.StatusBadRequest)
+		writeMenuError(w, "Category not found", http.StatusBadRequest)
 		return
 	}
 
@@ -208,18 +216,18 @@ func updateMenuItem(w http.ResponseWriter, r *http.Request) {
 	)
 
 	if err != nil {
-		http.Error(w, "Failed to update menu item", http.StatusInternalServerError)
+		writeMenuError(w, "Failed to update menu item", http.StatusInternalServerError)
 		return
 	}
 
 	rowsAffected, err := result.RowsAffected()
 	if err != nil {
-		http.Error(w, "Failed to verify update", http.StatusInternalServerError)
+		writeMenuError(w, "Failed to verify update", http.StatusInternalServerError)
 		return
 	}
 
 	if rowsAffected == 0 {
-		http.Error(w, "Menu item not found", http.StatusNotFound)
+		writeMenuError(w, "Menu item not found", http.StatusNotFound)
 		return
 	}
 
@@ -233,7 +241,7 @@ func deleteMenuItem(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.URL.Query().Get("id"))
 
 	if err != nil || id <= 0 {
-		http.Error(w, "Invalid menu item ID", http.StatusBadRequest)
+		writeMenuError(w, "Invalid menu item ID", http.StatusBadRequest)
 		return
 	}
 
@@ -243,18 +251,18 @@ func deleteMenuItem(w http.ResponseWriter, r *http.Request) {
 	)
 
 	if err != nil {
-		http.Error(w, "Failed to delete menu item", http.StatusInternalServerError)
+		writeMenuError(w, "Failed to delete menu item", http.StatusInternalServerError)
 		return
 	}
 
 	rowsAffected, err := result.RowsAffected()
 	if err != nil {
-		http.Error(w, "Failed to verify deletion", http.StatusInternalServerError)
+		writeMenuError(w, "Failed to verify deletion", http.StatusInternalServerError)
 		return
 	}
 
 	if rowsAffected == 0 {
-		http.Error(w, "Menu item not found", http.StatusNotFound)
+		writeMenuError(w, "Menu item not found", http.StatusNotFound)
 		return
 	}
 
@@ -268,7 +276,7 @@ func toggleMenuItemAvailability(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.URL.Query().Get("id"))
 
 	if err != nil || id <= 0 {
-		http.Error(w, "Invalid menu item ID", http.StatusBadRequest)
+		writeMenuError(w, "Invalid menu item ID", http.StatusBadRequest)
 		return
 	}
 
@@ -282,7 +290,7 @@ func toggleMenuItemAvailability(w http.ResponseWriter, r *http.Request) {
 	`, id).Scan(&isAvailable)
 
 	if err != nil {
-		http.Error(w, "Menu item not found or database error", http.StatusNotFound)
+		writeMenuError(w, "Menu item not found or database error", http.StatusNotFound)
 		return
 	}
 
